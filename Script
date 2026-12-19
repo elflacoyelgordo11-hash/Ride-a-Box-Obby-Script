@@ -1,0 +1,152 @@
+local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
+
+-- Window
+local Window = Rayfield:CreateWindow({
+    Name = "Ride a Box Obby",
+    LoadingTitle = "MOUSED hub is loading",
+    LoadingSubtitle = "By Nonfakerr",
+    ConfigurationSaving = {
+        Enabled = false,
+        FolderName = "MOUSEDConfig",
+        FileName = "MOUSEDSetting"
+    }
+})
+
+-- Values
+local CoinValue = 0
+local SkipValue = 0
+local SpinValue = 0
+
+-- Services
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local Remotes = ReplicatedStorage:WaitForChild("Remotes")
+
+local ClaimItem = Remotes:WaitForChild("ClaimItem")
+local SkipStage = Remotes:WaitForChild("SkipStage")
+
+-- Tabs
+local MainTab = Window:CreateTab("Main", nil)
+local SettingsTab = Window:CreateTab("Settings", nil)
+
+-- Input Validation
+local function IsValidAmount(Value)
+    return Value > 0 and Value == Value and Value < math.huge
+        and Value % 1 == 0
+end
+
+-- Coin Amount Input
+MainTab:CreateInput({
+    Name = "Coin Amount",
+    CurrentValue = "",
+    PlaceholderText = "Enter a Value",
+    RemoveTextAfterFocusLost = false,
+    Flag = "CoinInput",
+    Callback = function(Text)
+        CoinValue = tonumber(Text) or 0
+    end,
+})
+
+-- Skip Amount Input
+MainTab:CreateInput({
+    Name = "Skip Amount",
+    CurrentValue = "",
+    PlaceholderText = "Enter a Value",
+    RemoveTextAfterFocusLost = false,
+    Flag = "SkipInput",
+    Callback = function(Text)
+        SkipValue = tonumber(Text) or 0
+    end,
+})
+
+-- Spin Amount Input
+MainTab:CreateInput({
+    Name = "Spin Amount",
+    CurrentValue = "",
+    PlaceholderText = "Enter a Value",
+    RemoveTextAfterFocusLost = false,
+    Flag = "SpinInput",
+    Callback = function(Text)
+        SpinValue = tonumber(Text) or 0
+    end,
+})
+
+-- Give Coin
+MainTab:CreateButton({
+    Name = "Give Coin",
+    Callback = function()
+        if not IsValidAmount(CoinValue) then
+            Rayfield:Notify({
+                Title = "Invalid Amount",
+                Content = "Enter a valid whole number of coins.",
+                Duration = 3
+            })
+            return
+        end
+
+        ClaimItem:FireServer({
+            Folder = "leaderstats",
+            ItemName = "Coins",
+            Amount = CoinValue
+        })
+    end
+})
+
+-- Give Skips
+MainTab:CreateButton({
+    Name = "Give Skip",
+    Callback = function()
+        if not IsValidAmount(SkipValue) then
+            Rayfield:Notify({
+                Title = "Invalid Amount",
+                Content = "Enter a valid whole number of skips.",
+                Duration = 3
+            })
+            return
+        end
+
+        ClaimItem:FireServer({
+            Folder = "otherValues",
+            ItemName = "Skips",
+            Amount = SkipValue
+        })
+    end
+})
+
+-- Give Spins
+MainTab:CreateButton({
+    Name = "Give Spin",
+    Callback = function()
+        if not IsValidAmount(SpinValue) then
+            Rayfield:Notify({
+                Title = "Invalid Amount",
+                Content = "Enter a valid whole number of spins.",
+                Duration = 3
+            })
+            return
+        end
+
+        ClaimItem:FireServer({
+            Folder = "otherValues",
+            ItemName = "Spins",
+            Amount = SpinValue
+        })
+    end
+})
+
+-- Skip Obby
+MainTab:CreateButton({
+    Name = "Skip Obby",
+    Callback = function()
+
+    local args = {
+	{
+		Folder = "otherValues",
+		ItemName = "Skips",
+		Amount = 1
+	}
+}
+game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("ClaimItem"):FireServer(unpack(args))
+
+        SkipStage:FireServer()
+    end
+})
